@@ -22,6 +22,9 @@ AProjectStriderWeaponBase::AProjectStriderWeaponBase()
 	PickUpComponent = CreateDefaultSubobject<UProjectStriderPickUpComponent>(TEXT("PickUpComponent"));
 	PickUpComponent->SetupAttachment(WeaponMeshComponent);
 	
+	MuzzleComponent = CreateDefaultSubobject<USceneComponent>(TEXT("MuzzleComponent"));
+	MuzzleComponent->SetupAttachment(WeaponMeshComponent);
+	
 	// Default offset from the character location for projectiles to spawn
 	MuzzleOffset = FVector(100.0f, 0.0f, 10.0f);
 }
@@ -65,10 +68,18 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 		
 	}
 	
-
 	// Attach the weapon to the First Person Character
 	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
-	AttachToComponent(Character->GetMesh1P(), AttachmentRules, FName(TEXT("GripPoint")));
+	
+	if (this->ActorHasTag("Pistol"))
+	{
+		AttachToComponent(Character->GetMesh1P(), AttachmentRules, FName(TEXT("PistolGripPoint")));	
+	}
+	else
+	{
+		AttachToComponent(Character->GetMesh1P(), AttachmentRules, FName(TEXT("GripPoint")));
+	}
+	
 
 	// Set up action bindings
 	if (APlayerController* PlayerController = Cast<APlayerController>(Character->GetController()))
@@ -107,7 +118,7 @@ void AProjectStriderWeaponBase::Fire()
 			{
 				const FRotator SpawnRotation = PlayerController->PlayerCameraManager->GetCameraRotation();
 				// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
-				const FVector SpawnLocation = GetActorLocation() + SpawnRotation.RotateVector(MuzzleOffset);
+				const FVector SpawnLocation = MuzzleComponent->GetComponentLocation();
 	
 				//Set Spawn Collision Handling Override
 				FActorSpawnParameters ActorSpawnParams;

@@ -31,6 +31,9 @@ public:
 	UPROPERTY(EditAnywhere)
 	class UProjectStriderPickUpComponent* PickUpComponent;
 	
+	UPROPERTY(EditAnywhere)
+	class USceneComponent* MuzzleComponent;
+	
 public:
 	/** Projectile class to spawn */
 	UPROPERTY(EditDefaultsOnly, Category=Projectile)

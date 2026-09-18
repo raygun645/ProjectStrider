@@ -4,6 +4,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "ProjectStrider/StriderFiles/Player/ProjectStriderCharacter.h"
 
 AProjectStriderProjectile::AProjectStriderProjectile() 
 {
@@ -35,7 +36,10 @@ AProjectStriderProjectile::AProjectStriderProjectile()
 void AProjectStriderProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	AController* PlayerController = GetInstigatorController();
+	//ACharacter* Player = PlayerController->GetCharacter();
 	
 	UGameplayStatics::ApplyDamage(OtherActor, Damage, PlayerController, this, DamageType);
 	Destroy();
+	
+	
 }
