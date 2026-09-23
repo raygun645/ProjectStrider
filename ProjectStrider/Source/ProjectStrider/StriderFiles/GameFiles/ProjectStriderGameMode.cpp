@@ -14,8 +14,8 @@ AProjectStriderGameMode::AProjectStriderGameMode()
 	: Super()
 {
 	// set default pawn class to our Blueprinted character
-	static ConstructorHelpers::FClassFinder<APawn> PlayerPawnClassFinder(TEXT("/Game/FirstPersonStartContent/FirstPerson/Blueprints/BP_FirstPersonCharacter"));
-	DefaultPawnClass = PlayerPawnClassFinder.Class;
+	// static ConstructorHelpers::FClassFinder<APawn> PlayerPawnClassFinder(TEXT("/Game/ProjectStrider/Player/BP_FirstPersonCharacter.BP_FirstPersonCharacter"));
+	// DefaultPawnClass = PlayerPawnClassFinder.Class;
 
 }
 
@@ -40,6 +40,9 @@ void AProjectStriderGameMode::BeginPlay()
 
 void AProjectStriderGameMode::SpawnEnemy()
 {
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	
 	if (NavArea)
 	{
 		if (EnemiesAlive >= EnemyMaxAlive)
@@ -53,7 +56,7 @@ void AProjectStriderGameMode::SpawnEnemy()
 				NavArea->K2_GetRandomLocationInNavigableRadius(GetWorld(), FVector::Zero(), RandomLocation, 3000.f);
 				FRotator Rotation(0.0f,0.0f,0.0f);
 		
-				GetWorld()->SpawnActor<AEnemy>(Enemy, RandomLocation, Rotation);
+				GetWorld()->SpawnActor<AEnemy>(Enemy, RandomLocation, Rotation, SpawnParams);
 			
 				EnemiesAlive++;
 				EnemiesToSpawn--;
