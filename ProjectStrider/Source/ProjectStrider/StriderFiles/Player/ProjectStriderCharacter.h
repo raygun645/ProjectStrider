@@ -16,6 +16,8 @@ struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOverlapUIUpdate, FString, NewOverlapText);
+
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter
 {
@@ -86,10 +88,10 @@ public:
 	class UProjectStriderPickUpComponent* PickUpComponent;
 	
 	UPROPERTY(EditAnywhere)
-	TSubclassOf<class UPlayerHUD> PlayerHUDClass;
+	TSubclassOf<class UUserWidget> PlayerHUDClass;
 	
 	UPROPERTY()
-	class UPlayerHUD* PlayerHUD;
+	class UUserWidget* PlayerHUD;
 	
 	UPROPERTY(EditAnywhere)
 	class UCapsuleComponent* PlayerCollision;
@@ -98,6 +100,10 @@ public:
 	void OnPlayerOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	UFUNCTION()
 	void OnPlayerOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnOverlapUIUpdate OnOverlapUIUpdate;
+	
 	
 	UFUNCTION()
 	void Interact();

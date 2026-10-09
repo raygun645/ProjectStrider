@@ -28,7 +28,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	class USkeletalMeshComponent* WeaponMeshComponent;
 	
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	class UProjectStriderPickUpComponent* PickUpComponent;
 	
 	UPROPERTY(EditAnywhere)

@@ -35,6 +35,9 @@ void AProjectStriderGameMode::BeginPlay()
 	
 	Score = 400;
 	
+	OnRoundUpdate.Broadcast(0);
+	OnPointsUpdate.Broadcast(400);
+	
 	StartWave();
 }
 
@@ -87,6 +90,8 @@ void AProjectStriderGameMode::StartWave()
 	EnemiesToSpawn = AmountOfEnemies;
 	WaveNumber++;
 	
+	OnRoundUpdate.Broadcast(WaveNumber);
+	
 	AmountOfEnemies += int(roundf(AmountOfEnemies * 0.5));
 	
 	GetWorld()->GetTimerManager().SetTimer(SpawnerTimerHandle, this, &AProjectStriderGameMode::SpawnEnemy, SpawnRate, true, SpawnDelay);
@@ -94,17 +99,20 @@ void AProjectStriderGameMode::StartWave()
 
 void AProjectStriderGameMode::KillEnemies()
 {
+	// itterate enemies and THEN add points, means that a powerup is still worth grabbing with no enemies present
+	
 	for (TActorIterator<AEnemy> EnemiesItr(GetWorld()); EnemiesItr; ++EnemiesItr)
 	{
 		EnemiesItr->EnemyDeath();
-		ModifyScore(400);
 	}
+	ModifyScore(400);
 }
 
 void AProjectStriderGameMode::ModifyScore(int Points)
 {
 	Score += Points;
-	PlayerRef->PlayerHUD->ShowStats(Score, WaveNumber);
+	//PlayerRef->PlayerHUD->ShowStats(Score, WaveNumber);
+	OnPointsUpdate.Broadcast(Score);
 	UE_LOG(LogTemp, Warning, TEXT("Player HUD Changed Score: %d"), Score);
 }
 

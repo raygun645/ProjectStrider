@@ -6,6 +6,9 @@
 #include "GameFramework/GameModeBase.h"
 #include "ProjectStriderGameMode.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRoundUpdate, int, NewRoundNumber);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPointsUpdate, int, NewNumberOfPoints);
+
 UCLASS(minimalapi)
 class AProjectStriderGameMode : public AGameModeBase
 {
@@ -34,6 +37,11 @@ public:
 	
 	class AProjectStriderCharacter* PlayerRef;
 	
+	UPROPERTY(BlueprintAssignable)
+	FOnPointsUpdate OnPointsUpdate;
+	UPROPERTY(BlueprintAssignable)
+	FOnRoundUpdate OnRoundUpdate;
+	
 private:
 	class UNavigationSystemV1* NavArea;
 	FVector RandomLocation;
@@ -52,7 +60,9 @@ private:
 	int SpawnDelay; // Delay between enemy spawns
 	int SpawnRate; // speed at which enemies are spawned
 	
+	UPROPERTY(BlueprintReadOnly, meta=( AllowPrivateAccess=true))
 	int WaveNumber; // current wave number
+	UPROPERTY(BlueprintReadOnly, meta=( AllowPrivateAccess=true))
 	int Score; // PlayerScore
 };
 

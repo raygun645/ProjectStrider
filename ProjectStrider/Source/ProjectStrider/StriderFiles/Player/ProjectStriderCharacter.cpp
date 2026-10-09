@@ -105,11 +105,11 @@ void AProjectStriderCharacter::BeginPlay()
 	if (PlayerHUDClass)
 	{
 		check(PlayerCon);
-		PlayerHUD = CreateWidget<UPlayerHUD>(PlayerCon, PlayerHUDClass);
+		PlayerHUD = CreateWidget<UUserWidget>(PlayerCon, PlayerHUDClass);
 		
 		check(PlayerHUD)
 		PlayerHUD->AddToPlayerScreen();
-		PlayerHUD->ShowStats(GameMode->GetScore(), GameMode->GetWave());
+		//PlayerHUD->ShowStats(GameMode->GetScore(), GameMode->GetWave());
 	}
 }
 
@@ -155,7 +155,8 @@ void AProjectStriderCharacter::OnPlayerOverlapBegin(UPrimitiveComponent* Overlap
 			FString HUDText = "Score cost: ";
 			HUDText.AppendInt(PickUpComponent->PickupCost);
 			
-			PlayerHUD->ChangeText(FText::FromString(HUDText));
+			//PlayerHUD->ChangeText(FText::FromString(HUDText));
+			OnOverlapUIUpdate.Broadcast(HUDText);
 		}
 	}
 }
@@ -168,7 +169,8 @@ void AProjectStriderCharacter::OnPlayerOverlapEnd(UPrimitiveComponent* Overlappe
 	{
 		if (PlayerHUD)
 		{
-			PlayerHUD->ChangeText(FText::FromString(""));
+			//PlayerHUD->ChangeText(FText::FromString(""));
+			OnOverlapUIUpdate.Broadcast("");
 			
 		}
 	}
@@ -186,7 +188,7 @@ void AProjectStriderCharacter::Interact()
 		if (CurrentScore >= PickUpComponent->PickupCost)
 		{
 			GameMode->ModifyScore(-PickUpComponent->PickupCost);
-			PlayerHUD->ChangeText(FText::FromString(" "));
+			//PlayerHUD->ChangeText(FText::FromString(" "));
 			
 			PickUpComponent->DoInteract(this);
 			PickUpComponent = nullptr;
