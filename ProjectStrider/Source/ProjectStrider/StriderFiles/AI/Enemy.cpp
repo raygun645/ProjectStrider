@@ -147,7 +147,7 @@ void AEnemy::OnDealDamageOverlapBegin(UPrimitiveComponent* OverlappedComponent, 
 	if (PlayerRef && CanDealDamage)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Damage"))
-		PlayerRef->ModifyHealth(-25);
+		PlayerRef->ModifyHealth(-25.0f);
 	}
 }
 

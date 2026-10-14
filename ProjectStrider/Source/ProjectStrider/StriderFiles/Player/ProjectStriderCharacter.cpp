@@ -124,10 +124,10 @@ void AProjectStriderCharacter::EndPlay(const EEndPlayReason::Type EndPlay)
 	Super::EndPlay(EndPlay);
 }
 
-void AProjectStriderCharacter::ModifyHealth(int ModifiedHealth)
+void AProjectStriderCharacter::ModifyHealth(float ModifiedHealth)
 {
 	Health += ModifiedHealth;
-	Health = FMath::Clamp(Health, 0, MaxHealth);
+	Health = FMath::Clamp(Health, 0.0f, MaxHealth);
 	OnHealthUpdate.Broadcast(Health, MaxHealth);
 	
 	/* TODO: 
@@ -137,7 +137,7 @@ void AProjectStriderCharacter::ModifyHealth(int ModifiedHealth)
 	 * Update it with assets after its functional
 	*/
 	
-	UE_LOG(LogTemp, Warning, TEXT("Health = %d"), Health);
+	UE_LOG(LogTemp, Warning, TEXT("Health = %f"), Health);
 	
 	if (Health <= 0)
 	{

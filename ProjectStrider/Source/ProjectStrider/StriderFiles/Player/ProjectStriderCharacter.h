@@ -17,7 +17,7 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOverlapUIUpdate, FString, NewOverlapText);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthUpdate, int, CurrHealth, int, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthUpdate, float, CurrHealth, float, MaxHealth);
 
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter
@@ -78,10 +78,10 @@ public:
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 	
 public:
-	int Health = 100;
-	int MaxHealth = 100;
+	float Health = 100;
+	float MaxHealth = 100;
 
-	void ModifyHealth(int ModifiedHealth);
+	void ModifyHealth(float ModifiedHealth);
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnHealthUpdate OnHealthUpdate;
