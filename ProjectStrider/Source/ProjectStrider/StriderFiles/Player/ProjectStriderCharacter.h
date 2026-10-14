@@ -17,6 +17,7 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOverlapUIUpdate, FString, NewOverlapText);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthUpdate, int, CurrHealth, int, MaxHealth);
 
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter
@@ -78,8 +79,12 @@ public:
 	
 public:
 	int Health = 100;
+	int MaxHealth = 100;
 
 	void ModifyHealth(int ModifiedHealth);
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnHealthUpdate OnHealthUpdate;
 	
 	class APlayerController* PlayerCon;
 	

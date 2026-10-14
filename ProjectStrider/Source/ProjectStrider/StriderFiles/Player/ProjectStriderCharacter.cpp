@@ -127,6 +127,16 @@ void AProjectStriderCharacter::EndPlay(const EEndPlayReason::Type EndPlay)
 void AProjectStriderCharacter::ModifyHealth(int ModifiedHealth)
 {
 	Health += ModifiedHealth;
+	Health = FMath::Clamp(Health, 0, MaxHealth);
+	OnHealthUpdate.Broadcast(Health, MaxHealth);
+	
+	/* TODO: 
+	 * Tweak this to be a take damage like the enemies
+	 * Check this to see if its the correct way to clamp a value
+	 * Create basic UI for health first
+	 * Update it with assets after its functional
+	*/
+	
 	UE_LOG(LogTemp, Warning, TEXT("Health = %d"), Health);
 	
 	if (Health <= 0)
