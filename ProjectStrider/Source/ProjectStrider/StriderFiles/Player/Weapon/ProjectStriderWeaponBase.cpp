@@ -5,6 +5,7 @@
 
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "NiagaraFunctionLibrary.h"
 #include "ProjectStriderPickUpComponent.h"
 #include "ProjectStriderProjectile.h"
 #include "Kismet/GameplayStatics.h"
@@ -124,8 +125,17 @@ void AProjectStriderWeaponBase::Fire()
 				FActorSpawnParameters ActorSpawnParams;
 				ActorSpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
 	
+				if (GunshotSystem)
+				{
+					// put this back after testing
+					//FRotator RotationOffset(0.f,0.f,270.f);
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GunshotSystem, MuzzleComponent->GetComponentLocation(), RotationOffset);
+				}
+				
 				// Spawn the projectile at the muzzle
 				World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
+				
+				
 			}
 			
 		}

@@ -66,6 +66,12 @@ public:
 	/** Make the weapon Fire a Projectile */
 	UFUNCTION(BlueprintCallable, Category="Weapon")
 	void Fire();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	class UNiagaraSystem* GunshotSystem;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FRotator RotationOffset;
 
 protected:
 	/** Ends gameplay for this component. */
