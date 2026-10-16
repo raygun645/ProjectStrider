@@ -38,5 +38,8 @@ public:
 	
 	UPROPERTY(EditAnywhere)
 	float Damage;
+	
+	UPROPERTY(EditAnywhere)
+	class UNiagaraSystem* ImpactSystem;
 };
 

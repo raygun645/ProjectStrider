@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ProjectStriderProjectile.h"
+
+#include "NiagaraFunctionLibrary.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -39,6 +41,7 @@ void AProjectStriderProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* Othe
 	//ACharacter* Player = PlayerController->GetCharacter();
 	
 	UGameplayStatics::ApplyDamage(OtherActor, Damage, PlayerController, this, DamageType);
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ImpactSystem, GetActorLocation());
 	Destroy();
 	
 	

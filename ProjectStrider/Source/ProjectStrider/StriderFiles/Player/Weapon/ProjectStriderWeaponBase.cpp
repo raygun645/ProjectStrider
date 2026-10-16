@@ -129,7 +129,9 @@ void AProjectStriderWeaponBase::Fire()
 				{
 					// put this back after testing
 					//FRotator RotationOffset(0.f,0.f,270.f);
-					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GunshotSystem, MuzzleComponent->GetComponentLocation(), RotationOffset);
+					
+					//UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GunshotSystem, MuzzleComponent->GetComponentLocation(), RotationOffset);
+					UNiagaraFunctionLibrary::SpawnSystemAttached(GunshotSystem, WeaponMeshComponent, "Socket_Barrel", FVector(0), RotationOffset, EAttachLocation::SnapToTargetIncludingScale, true);
 				}
 				
 				// Spawn the projectile at the muzzle
