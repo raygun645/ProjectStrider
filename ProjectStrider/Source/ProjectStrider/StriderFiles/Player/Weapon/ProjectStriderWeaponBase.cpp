@@ -218,6 +218,7 @@ FVector AProjectStriderWeaponBase::GetWeaponTargetLocation() //Attempting to rev
 	
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(this);
+	QueryParams.AddIgnoredActor(Character);
 
 	GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, QueryParams);
 	
@@ -230,7 +231,7 @@ FTransform AProjectStriderWeaponBase::CalculateProjectileTransform(const FVector
 	const FVector MuzzleLoc = MuzzleComponent->GetComponentLocation();
 
 	// calculate the spawn location ahead of the muzzle
-	const FVector SpawnLoc = MuzzleLoc + ((TargetLocation - MuzzleLoc).GetSafeNormal() * MuzzleOffset);
+	const FVector SpawnLoc = MuzzleLoc + ((TargetLocation - MuzzleLoc).GetSafeNormal() * 10.f);
 
 	// find the aim rotation vector while applying some variance to the target 
 	const FRotator AimRot = UKismetMathLibrary::FindLookAtRotation(SpawnLoc, TargetLocation + (UKismetMathLibrary::RandomUnitVector() * 0.f));
