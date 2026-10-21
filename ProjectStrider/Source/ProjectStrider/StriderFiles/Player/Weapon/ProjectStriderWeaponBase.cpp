@@ -109,6 +109,8 @@ void AProjectStriderWeaponBase::Fire()
 	}
 
 	// Try and fire a projectile
+	
+	// if (CurrentAmmo > 0)
 	if (ProjectileClass != nullptr)
 	{
 		UWorld* const World = GetWorld();
@@ -137,28 +139,50 @@ void AProjectStriderWeaponBase::Fire()
 				// Spawn the projectile at the muzzle
 				World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
 				
+				/*
+				 * CurrentAmmo--;
+				 */
 				
+				// Try and play the sound if specified
+				if (FireSound != nullptr)
+				{
+					UGameplayStatics::PlaySoundAtLocation(this, FireSound, Character->GetActorLocation());
+				}
+	
+				// Try and play a firing animation if specified
+				if (FireAnimation != nullptr)
+				{
+					// Get the animation object for the arms mesh
+					UAnimInstance* AnimInstance = Character->GetMesh1P()->GetAnimInstance();
+					if (AnimInstance != nullptr)
+					{
+						AnimInstance->Montage_Play(FireAnimation, 1.f);
+					}
+				}
 			}
 			
 		}
 	}
 	
-	// Try and play the sound if specified
-	if (FireSound != nullptr)
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, FireSound, Character->GetActorLocation());
-	}
+	/*
+	 * else
+	 *	{
+	 *		// No ammo but not reloaded
+	 *		UGameplayStatics::PlaySoundAtLocation(this, NoAmmoSound, Character->GetActorLocation)
+	 *	}
+	 */
 	
-	// Try and play a firing animation if specified
-	if (FireAnimation != nullptr)
-	{
-		// Get the animation object for the arms mesh
-		UAnimInstance* AnimInstance = Character->GetMesh1P()->GetAnimInstance();
-		if (AnimInstance != nullptr)
-		{
-			AnimInstance->Montage_Play(FireAnimation, 1.f);
-		}
-	}
+}
+
+void AProjectStriderWeaponBase::Reload()
+{
+	/* CurrentAmmo = MaxAmmo
+	 * AmmoReserves -= CurrentAmmo or MaxAmmo same thing
+	 * 
+	 * basic one there but think about edge cases for not enough reserves/no reserves
+	 * 
+	 * if (AmmoReserves > 0 && CurrentAmmo < MaxAmmo)
+	 */
 }
 
 void AProjectStriderWeaponBase::EndPlay(const EEndPlayReason::Type EndPlayReason)

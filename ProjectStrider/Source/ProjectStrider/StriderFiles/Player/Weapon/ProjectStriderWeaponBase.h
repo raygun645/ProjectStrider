@@ -72,6 +72,18 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FRotator RotationOffset;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int CurrentAmmo;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int MaxAmmo;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int AmmoReserves;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int MaxAmmoReserves;
+	
+	UFUNCTION()
+	void Reload();
 
 protected:
 	/** Ends gameplay for this component. */
