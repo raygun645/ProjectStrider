@@ -93,4 +93,8 @@ protected:
 private:
 	/** The Character holding this weapon*/
 	AProjectStriderCharacter* Character;
+	
+	
+	FVector GetWeaponTargetLocation();
+	FTransform CalculateProjectileTransform(const FVector& TargetLocation) const;
 };

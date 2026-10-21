@@ -8,7 +8,9 @@
 #include "NiagaraFunctionLibrary.h"
 #include "ProjectStriderPickUpComponent.h"
 #include "ProjectStriderProjectile.h"
+#include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
 
 
 // Sets default values
@@ -136,8 +138,11 @@ void AProjectStriderWeaponBase::Fire()
 					UNiagaraFunctionLibrary::SpawnSystemAttached(GunshotSystem, WeaponMeshComponent, "Socket_Barrel", FVector(0), RotationOffset, EAttachLocation::SnapToTargetIncludingScale, true);
 				}
 				
+				FTransform FireTransform = CalculateProjectileTransform(GetWeaponTargetLocation());
+				
 				// Spawn the projectile at the muzzle
-				World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
+				//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
+				World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
 				
 				/*
 				 * CurrentAmmo--;
@@ -202,5 +207,35 @@ void AProjectStriderWeaponBase::EndPlay(const EEndPlayReason::Type EndPlayReason
 
 	// maintain the EndPlay call chain
 	Super::EndPlay(EndPlayReason);
+}
+
+FVector AProjectStriderWeaponBase::GetWeaponTargetLocation() //Attempting to reverse engineer the 5.8 shooting logic
+{
+	FHitResult OutHit;
+	
+	const FVector Start = Character->GetFirstPersonCameraComponent()->GetComponentLocation();
+	const FVector End = Start + (Character->GetFirstPersonCameraComponent()->GetForwardVector() * 10000.f);
+	
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+
+	GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, QueryParams);
+	
+	return OutHit.bBlockingHit ? OutHit.ImpactPoint : OutHit.TraceEnd; // return ether the end of the trace or the hit
+}
+
+FTransform AProjectStriderWeaponBase::CalculateProjectileTransform(const FVector& TargetLocation) const
+{
+	// find the muzzle location on this gun
+	const FVector MuzzleLoc = MuzzleComponent->GetComponentLocation();
+
+	// calculate the spawn location ahead of the muzzle
+	const FVector SpawnLoc = MuzzleLoc + ((TargetLocation - MuzzleLoc).GetSafeNormal() * MuzzleOffset);
+
+	// find the aim rotation vector while applying some variance to the target 
+	const FRotator AimRot = UKismetMathLibrary::FindLookAtRotation(SpawnLoc, TargetLocation + (UKismetMathLibrary::RandomUnitVector() * 0.f));
+
+	// return the built transform
+	return FTransform(AimRot, SpawnLoc, FVector::OneVector);	
 }
 
