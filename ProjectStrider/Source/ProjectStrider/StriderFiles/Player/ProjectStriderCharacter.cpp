@@ -124,13 +124,13 @@ void AProjectStriderCharacter::EndPlay(const EEndPlayReason::Type EndPlay)
 	Super::EndPlay(EndPlay);
 }
 
-void AProjectStriderCharacter::ModifyHealth(int ModifiedHealth)
+void AProjectStriderCharacter::ModifyHealth(float ModifiedHealth)
 {
 	Health += ModifiedHealth;
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 	OnHealthUpdate.Broadcast(Health, MaxHealth);
 	
-	UE_LOG(LogTemp, Warning, TEXT("Health = %d"), Health);
+	UE_LOG(LogTemp, Warning, TEXT("Health = %f"), Health);
 	
 	if (Health <= 0)
 	{
