@@ -119,7 +119,7 @@ void AProjectStriderWeaponBase::Fire()
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			if (PlayerController != nullptr)
 			{
-				const FRotator SpawnRotation = PlayerController->PlayerCameraManager->GetCameraRotation();
+				const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
 				// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
 				const FVector SpawnLocation = MuzzleComponent->GetComponentLocation();
 	
