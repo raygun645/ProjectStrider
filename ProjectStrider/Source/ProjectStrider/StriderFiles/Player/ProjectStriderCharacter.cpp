@@ -200,6 +200,18 @@ void AProjectStriderCharacter::Interact()
 	}
 }
 
+void AProjectStriderCharacter::UpdateWeaponData()
+{
+	if (CurrentWeapon)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("OOOOOOOO DATA FOR WEAPON"))
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("nope for weapon"))
+	}
+}
+
 
 void AProjectStriderCharacter::Move(const FInputActionValue& Value)
 {

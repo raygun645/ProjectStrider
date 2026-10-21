@@ -52,7 +52,6 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	// Check that the character is valid, and has no weapon component yet
 	if (Character == nullptr)
 	{
-		
 		return false;
 	}
 	
@@ -66,6 +65,7 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 		if (Weapon)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("OTHER GUN DETECTED, DESTORYING"));
+			Character->CurrentWeapon = nullptr;
 			Actor->Destroy();
 		}
 		
@@ -99,6 +99,8 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Fire);
 		}
 	}
+	
+	Character->CurrentWeapon = this;
 
 	return true;
 }

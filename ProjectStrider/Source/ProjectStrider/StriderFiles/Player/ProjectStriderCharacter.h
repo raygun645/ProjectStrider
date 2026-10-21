@@ -109,7 +109,6 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnOverlapUIUpdate OnOverlapUIUpdate;
 	
-	
 	UFUNCTION()
 	void Interact();
 	
@@ -118,5 +117,11 @@ public:
 	
 	UPROPERTY()
 	class UGameOverWidget* GameOverWidget;
+	
+	UPROPERTY(BlueprintReadWrite)
+	class AProjectStriderWeaponBase* CurrentWeapon;
+	
+	UFUNCTION(BlueprintCallable)
+	void UpdateWeaponData();
 };
 
