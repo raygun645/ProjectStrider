@@ -90,17 +90,24 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
 			// Set the priority of the mapping to 1, so that it overrides the Jump action with the Fire action when using touch input
-			Subsystem->AddMappingContext(FireMappingContext, 1);
+			Subsystem->AddMappingContext(WeaponMappingContext, 1);
 		}
 
 		if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 		{
 			// Fire
 			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Fire);
+			EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Reload);
 		}
 	}
 	
 	Character->CurrentWeapon = this;
+	
+	CurrentAmmo = MaxAmmo;
+	CurrentAmmoReserves = MaxAmmoReserves;
+	
+	Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
+	Character->OnReserveUpdate.Broadcast(CurrentAmmoReserves);
 
 	return true;
 }
@@ -113,8 +120,6 @@ void AProjectStriderWeaponBase::Fire()
 	}
 
 	// Try and fire a projectile
-	
-	// if (CurrentAmmo > 0)
 	if (ProjectileClass != nullptr)
 	{
 		UWorld* const World = GetWorld();
@@ -123,73 +128,96 @@ void AProjectStriderWeaponBase::Fire()
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			if (PlayerController != nullptr)
 			{
-				const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
-				// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
-				const FVector SpawnLocation = MuzzleComponent->GetComponentLocation();
-	
-				//Set Spawn Collision Handling Override
-				FActorSpawnParameters ActorSpawnParams;
-				ActorSpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
-	
-				if (GunshotSystem)
+				if (CurrentAmmo > 0)
 				{
-					// put this back after testing
-					//FRotator RotationOffset(0.f,0.f,270.f);
-					
-					//UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GunshotSystem, MuzzleComponent->GetComponentLocation(), RotationOffset);
-					UNiagaraFunctionLibrary::SpawnSystemAttached(GunshotSystem, WeaponMeshComponent, "Socket_Barrel", FVector(0), RotationOffset, EAttachLocation::SnapToTargetIncludingScale, true);
-				}
-				
-				FTransform FireTransform = CalculateProjectileTransform(GetWeaponTargetLocation());
-				
-				// Spawn the projectile at the muzzle
-				//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
-				World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
-				
-				/*
-				 * CurrentAmmo--;
-				 */
-				
-				// Try and play the sound if specified
-				if (FireSound != nullptr)
-				{
-					UGameplayStatics::PlaySoundAtLocation(this, FireSound, Character->GetActorLocation());
-				}
+					const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
+					// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
+					const FVector SpawnLocation = MuzzleComponent->GetComponentLocation();
 	
-				// Try and play a firing animation if specified
-				if (FireAnimation != nullptr)
-				{
-					// Get the animation object for the arms mesh
-					UAnimInstance* AnimInstance = Character->GetMesh1P()->GetAnimInstance();
-					if (AnimInstance != nullptr)
+					//Set Spawn Collision Handling Override
+					FActorSpawnParameters ActorSpawnParams;
+					ActorSpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+	
+					if (GunshotSystem)
 					{
-						AnimInstance->Montage_Play(FireAnimation, 1.f);
+						// put this back after testing
+						//FRotator RotationOffset(0.f,0.f,270.f);
+					
+						//UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GunshotSystem, MuzzleComponent->GetComponentLocation(), RotationOffset);
+						UNiagaraFunctionLibrary::SpawnSystemAttached(GunshotSystem, WeaponMeshComponent, "Socket_Barrel", FVector(0), RotationOffset, EAttachLocation::SnapToTargetIncludingScale, true);
+					}
+				
+					FTransform FireTransform = CalculateProjectileTransform(GetWeaponTargetLocation());
+				
+					// Spawn the projectile at the muzzle
+					//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
+					World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
+					
+					// deincrement ammo
+					CurrentAmmo--;
+					Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
+					
+					// Try and play the sound if specified
+					if (FireSound != nullptr)
+					{
+						UGameplayStatics::PlaySoundAtLocation(this, FireSound, Character->GetActorLocation());
+					}
+	
+					// Try and play a firing animation if specified
+					if (FireAnimation != nullptr)
+					{
+						// Get the animation object for the arms mesh
+						UAnimInstance* AnimInstance = Character->GetMesh1P()->GetAnimInstance();
+						if (AnimInstance != nullptr)
+						{
+							AnimInstance->Montage_Play(FireAnimation, 1.f);
+						}
 					}
 				}
+				else
+				{
+					if (NoAmmoSound != nullptr)
+					{
+						// No ammo but not reloaded
+						UGameplayStatics::PlaySoundAtLocation(this, NoAmmoSound, Character->GetActorLocation());
+					}
+					
+				}
+				
+				
 			}
 			
 		}
 	}
 	
-	/*
-	 * else
-	 *	{
-	 *		// No ammo but not reloaded
-	 *		UGameplayStatics::PlaySoundAtLocation(this, NoAmmoSound, Character->GetActorLocation)
-	 *	}
-	 */
-	
 }
 
 void AProjectStriderWeaponBase::Reload()
 {
-	/* CurrentAmmo = MaxAmmo
-	 * AmmoReserves -= CurrentAmmo or MaxAmmo same thing
-	 * 
-	 * basic one there but think about edge cases for not enough reserves/no reserves
-	 * 
-	 * if (AmmoReserves > 0 && CurrentAmmo < MaxAmmo)
-	 */
+	if (CurrentAmmo < MaxAmmo && CurrentAmmoReserves > 0) // if we can reload
+	{
+		// if we have less reserves than our max ammo, fill current from whats left
+		if (CurrentAmmoReserves < MaxAmmo) 
+		{
+			CurrentAmmo = CurrentAmmoReserves;
+			CurrentAmmoReserves -= CurrentAmmo;
+		}
+		else // we have enough reserves to fill our ammo
+		{
+			CurrentAmmo = MaxAmmo;
+			CurrentAmmoReserves -= CurrentAmmo;
+		}
+		
+		Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
+		Character->OnReserveUpdate.Broadcast(CurrentAmmoReserves);
+	
+		if (ReloadSound != nullptr) // play reload sound
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, ReloadSound, Character->GetActorLocation());
+		}
+	}
+	
+	UE_LOG(LogTemp, Warning, TEXT("You have: %d ammo and %d reserves left"), CurrentAmmo, CurrentAmmoReserves);
 }
 
 void AProjectStriderWeaponBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -202,7 +230,7 @@ void AProjectStriderWeaponBase::EndPlay(const EEndPlayReason::Type EndPlayReason
 		{
 			if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 			{
-				Subsystem->RemoveMappingContext(FireMappingContext);
+				Subsystem->RemoveMappingContext(WeaponMappingContext);
 			}
 		}
 	}
@@ -237,7 +265,7 @@ FTransform AProjectStriderWeaponBase::CalculateProjectileTransform(const FVector
 
 	// find the aim rotation vector while applying some variance to the target 
 	const FRotator AimRot = UKismetMathLibrary::FindLookAtRotation(SpawnLoc, TargetLocation + (UKismetMathLibrary::RandomUnitVector() * 0.f));
-
+	
 	// return the built transform
 	return FTransform(AimRot, SpawnLoc, FVector::OneVector);	
 }

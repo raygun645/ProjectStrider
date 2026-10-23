@@ -17,7 +17,10 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOverlapUIUpdate, FString, NewOverlapText);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthUpdate, float, CurrHealth, float, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnHealthUpdate, float, CurrHealth, float, MaxHealth, bool, IsDamage);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCurrentAmmoUpdate, int, NewAmmoCount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoReservesUpdate, int, NewReserveCount);
 
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter
@@ -108,6 +111,12 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnOverlapUIUpdate OnOverlapUIUpdate;
+	
+	// purely used by weapon for UI updates
+	UPROPERTY(BlueprintAssignable)
+	FOnCurrentAmmoUpdate OnAmmoUpdate;
+	UPROPERTY(BlueprintAssignable)
+	FOnAmmoReservesUpdate OnReserveUpdate;
 	
 	UFUNCTION()
 	void Interact();

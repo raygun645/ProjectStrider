@@ -53,7 +53,7 @@ public:
 
 	/** MappingContext */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input, meta=(AllowPrivateAccess = "true"))
-	class UInputMappingContext* FireMappingContext;
+	class UInputMappingContext* WeaponMappingContext;
 
 	/** Fire Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input, meta=(AllowPrivateAccess = "true"))
@@ -67,10 +67,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Weapon")
 	void Fire();
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	class UNiagaraSystem* GunshotSystem;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	FRotator RotationOffset;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -78,12 +78,20 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int MaxAmmo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int AmmoReserves;
+	int CurrentAmmoReserves;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int MaxAmmoReserves;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input, meta=(AllowPrivateAccess = "true"))
+	class UInputAction* ReloadAction;
+	
 	UFUNCTION()
 	void Reload();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	USoundBase* ReloadSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	USoundBase* NoAmmoSound;
 
 protected:
 	/** Ends gameplay for this component. */
@@ -93,7 +101,6 @@ protected:
 private:
 	/** The Character holding this weapon*/
 	AProjectStriderCharacter* Character;
-	
 	
 	FVector GetWeaponTargetLocation();
 	FTransform CalculateProjectileTransform(const FVector& TargetLocation) const;

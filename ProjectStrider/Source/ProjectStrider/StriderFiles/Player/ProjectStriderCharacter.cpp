@@ -128,7 +128,15 @@ void AProjectStriderCharacter::ModifyHealth(float ModifiedHealth)
 {
 	Health += ModifiedHealth;
 	Health = FMath::Clamp(Health, 0, MaxHealth);
-	OnHealthUpdate.Broadcast(Health, MaxHealth);
+	
+	if (ModifiedHealth < 0) // damage
+	{
+		OnHealthUpdate.Broadcast(Health, MaxHealth, true);
+	}
+	else
+	{
+		OnHealthUpdate.Broadcast(Health, MaxHealth, false);
+	}
 	
 	UE_LOG(LogTemp, Warning, TEXT("Health = %f"), Health);
 	
