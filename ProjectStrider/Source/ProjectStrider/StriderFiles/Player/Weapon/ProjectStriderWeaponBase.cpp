@@ -204,7 +204,9 @@ void AProjectStriderWeaponBase::Reload()
 		}
 		else // we have enough reserves to fill our ammo
 		{
+			int BulletsRemaining = CurrentAmmo;
 			CurrentAmmo = MaxAmmo;
+			CurrentAmmoReserves += BulletsRemaining;
 			CurrentAmmoReserves -= CurrentAmmo;
 		}
 		
@@ -261,10 +263,10 @@ FTransform AProjectStriderWeaponBase::CalculateProjectileTransform(const FVector
 	const FVector MuzzleLoc = MuzzleComponent->GetComponentLocation();
 
 	// calculate the spawn location ahead of the muzzle
-	const FVector SpawnLoc = MuzzleLoc + ((TargetLocation - MuzzleLoc).GetSafeNormal() * 10.f);
+	const FVector SpawnLoc = MuzzleLoc + ((TargetLocation - MuzzleLoc).GetSafeNormal() * 1.f);
 
 	// find the aim rotation vector while applying some variance to the target 
-	const FRotator AimRot = UKismetMathLibrary::FindLookAtRotation(SpawnLoc, TargetLocation + (UKismetMathLibrary::RandomUnitVector() * 0.f));
+	const FRotator AimRot = UKismetMathLibrary::FindLookAtRotation(SpawnLoc, TargetLocation + (UKismetMathLibrary::RandomUnitVector() * 1.f));
 	
 	// return the built transform
 	return FTransform(AimRot, SpawnLoc, FVector::OneVector);	
