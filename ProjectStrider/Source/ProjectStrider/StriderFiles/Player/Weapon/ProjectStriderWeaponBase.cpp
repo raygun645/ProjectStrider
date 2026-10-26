@@ -164,14 +164,22 @@ void AProjectStriderWeaponBase::Fire()
 					}
 	
 					// Try and play a firing animation if specified
-					if (FireAnimation != nullptr)
+					if (PlayerFireAnimation != nullptr)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("Anim isnt null"))
 						// Get the animation object for the arms mesh
 						UAnimInstance* AnimInstance = Character->GetMesh1P()->GetAnimInstance();
 						if (AnimInstance != nullptr)
 						{
-							AnimInstance->Montage_Play(FireAnimation, 1.f);
+							UE_LOG(LogTemp, Warning, TEXT("Instance isnt null"))
+							AnimInstance->Montage_Play(PlayerFireAnimation, 1.f);
+							//Character->PlayAnimMontage(PlayerFireAnimation);
 						}
+					}
+					if (WeaponFireAnimation != nullptr)
+					{
+						// just play the animation once from the skeletal mesh
+						WeaponMeshComponent->PlayAnimation(WeaponFireAnimation, false);
 					}
 				}
 				else
