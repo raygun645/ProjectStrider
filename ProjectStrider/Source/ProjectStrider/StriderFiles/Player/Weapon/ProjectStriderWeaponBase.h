@@ -36,23 +36,23 @@ public:
 	
 public:
 	/** Projectile class to spawn */
-	UPROPERTY(EditDefaultsOnly, Category=Projectile)
+	UPROPERTY(EditDefaultsOnly, Category = "Common Settings")
 	TSubclassOf<class AProjectStriderProjectile> ProjectileClass;
 
 	/** Sound to play each time we fire */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	USoundBase* FireSound;
 	
 	/** Player skeleton montage when firing */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	UAnimMontage* PlayerFireAnimation;
 	
 	/** Weapon skeleton montage when firing */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	UAnimMontage* WeaponFireAnimation;
 
 	/** Gun muzzle's offset from the characters location */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	FVector MuzzleOffset;
 
 	/** MappingContext */
@@ -69,7 +69,11 @@ public:
 
 	/** Make the weapon Fire a Projectile */
 	UFUNCTION(BlueprintCallable, Category="Weapon")
-	void Fire();
+	void StartFire();
+	UFUNCTION(BlueprintCallable, Category="Weapon")
+	void SemiAutoFire();
+	UFUNCTION(BlueprintCallable, Category="Weapon")
+	void FullAutoFire();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	class UNiagaraSystem* GunshotSystem;
@@ -92,10 +96,28 @@ public:
 	UFUNCTION()
 	void Reload();
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	USoundBase* ReloadSound;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Gameplay)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	USoundBase* NoAmmoSound;
+	
+	// Fire mode settings TODO: Make this a enum
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	bool IsAutomatic;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	bool IsSemiAutomatic;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	bool CanShoot;
+	
+	// delay between shots, will be set manually or to be the length of the shoot anim
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	float ShotDelay;
+	
+	// timer for shot delay
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	FTimerHandle ShotDelayTimerHandle;
+	
+	void SetCanShoot();
 
 protected:
 	/** Ends gameplay for this component. */

@@ -96,7 +96,7 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 		if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 		{
 			// Fire
-			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Fire);
+			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::StartFire);
 			EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Reload);
 		}
 	}
@@ -108,11 +108,30 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	
 	Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
 	Character->OnReserveUpdate.Broadcast(CurrentAmmoReserves);
+	
+	if (WeaponFireAnimation != nullptr && ShotDelay <= 0)
+	{
+		ShotDelay = WeaponFireAnimation->GetPlayLength();
+	}
+	
+	CanShoot = true;
 
 	return true;
 }
 
-void AProjectStriderWeaponBase::Fire()
+void AProjectStriderWeaponBase::StartFire()
+{
+	if (IsSemiAutomatic == true)
+	{
+		SemiAutoFire();
+	}
+	if (IsAutomatic == true)
+	{
+		FullAutoFire();
+	}
+}
+
+void AProjectStriderWeaponBase::SemiAutoFire()
 {
 	if (Character == nullptr || Character->GetController() == nullptr)
 	{
@@ -128,7 +147,7 @@ void AProjectStriderWeaponBase::Fire()
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			if (PlayerController != nullptr)
 			{
-				if (CurrentAmmo > 0)
+				if (CurrentAmmo > 0 && CanShoot == true)
 				{
 					const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
 					// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
@@ -152,6 +171,7 @@ void AProjectStriderWeaponBase::Fire()
 					// Spawn the projectile at the muzzle
 					//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
 					World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
+					CanShoot = false;
 					
 					// deincrement ammo
 					CurrentAmmo--;
@@ -181,23 +201,40 @@ void AProjectStriderWeaponBase::Fire()
 						// just play the animation once from the skeletal mesh
 						WeaponMeshComponent->PlayAnimation(WeaponFireAnimation, false);
 					}
+					
+					if (IsSemiAutomatic == true)
+					{
+						// start timer to reset shot
+						GetWorld()->GetTimerManager().SetTimer(ShotDelayTimerHandle,
+							this, 
+							&AProjectStriderWeaponBase::SetCanShoot,
+							ShotDelay,
+							false);
+					
+						UE_LOG(LogTemp, Warning, TEXT("Semi auto Timer started"))
+					}
 				}
-				else
+				else if (CurrentAmmo <= 0)
 				{
 					if (NoAmmoSound != nullptr)
 					{
 						// No ammo but not reloaded
 						UGameplayStatics::PlaySoundAtLocation(this, NoAmmoSound, Character->GetActorLocation());
 					}
-					
 				}
-				
-				
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CANNOT SHOOT, FALSE"))
+				}
 			}
-			
 		}
 	}
 	
+}
+
+void AProjectStriderWeaponBase::FullAutoFire()
+{
+	UE_LOG(LogTemp, Warning, TEXT("FULL AUTO FIRE"))
 }
 
 void AProjectStriderWeaponBase::Reload()
@@ -228,6 +265,12 @@ void AProjectStriderWeaponBase::Reload()
 	}
 	
 	UE_LOG(LogTemp, Warning, TEXT("You have: %d ammo and %d reserves left"), CurrentAmmo, CurrentAmmoReserves);
+}
+
+void AProjectStriderWeaponBase::SetCanShoot()
+{
+	CanShoot = true;
+	UE_LOG(LogTemp, Warning, TEXT("Timer over"))
 }
 
 void AProjectStriderWeaponBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
