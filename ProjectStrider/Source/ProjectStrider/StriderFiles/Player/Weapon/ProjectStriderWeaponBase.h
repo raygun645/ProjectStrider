@@ -124,12 +124,15 @@ public:
 	float ShotDelay;
 	
 	// timer for shot delay
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	UPROPERTY()
 	FTimerHandle ShotDelayTimerHandle;
 	void SetCanShoot();
 	
-	
+	// sound for delay, ie shotgun rack or rifle bolt
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	USoundBase* DelaySound;
+	
+	UPROPERTY()
 	FTimerHandle FullAutoTimerHandle;
 	UPROPERTY(editAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	float FireRate;

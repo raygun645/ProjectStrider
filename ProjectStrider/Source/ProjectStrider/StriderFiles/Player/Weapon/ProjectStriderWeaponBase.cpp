@@ -126,11 +126,11 @@ void AProjectStriderWeaponBase::StartFire()
 	{
 		SemiAutoFire();
 	}
-	if (IsAutomatic == true)
+	else if (IsAutomatic == true)
 	{
 		FullAutoFire();
 	}
-	if (IsBoltOrPumpAction == true)
+	else if (IsBoltOrPumpAction == true)
 	{
 		BoltOrPumpFire();
 	}
@@ -158,8 +158,8 @@ void AProjectStriderWeaponBase::FullAutoFire()
 {
 	UE_LOG(LogTemp, Warning, TEXT("FULL AUTO FIRE start"))
 	
+	FireProjectile();
 	// start full auto timer
-	// start timer to reset shot
 	GetWorld()->GetTimerManager().SetTimer(FullAutoTimerHandle,
 		this, 
 		&AProjectStriderWeaponBase::FireProjectile,
@@ -173,13 +173,22 @@ void AProjectStriderWeaponBase::BoltOrPumpFire()
 {
 	FireProjectile();
 	
-	GetWorld()->GetTimerManager().SetTimer(ShotDelayTimerHandle,
+	if (!GetWorld()->GetTimerManager().IsTimerActive(ShotDelayTimerHandle))
+	{
+		GetWorld()->GetTimerManager().SetTimer(ShotDelayTimerHandle,
 		this, 
 		&AProjectStriderWeaponBase::SetCanShoot,
 		ShotDelay,
 		false);
 					
-	UE_LOG(LogTemp, Warning, TEXT("bolt/pump Timer started"))
+		UE_LOG(LogTemp, Warning, TEXT("bolt/pump Timer started"))
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("bolt/pump Timer active"))
+	}
+	
+	
 }
 
 void AProjectStriderWeaponBase::FireProjectile()
@@ -198,7 +207,7 @@ void AProjectStriderWeaponBase::FireProjectile()
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			if (PlayerController != nullptr)
 			{
-				if (CurrentAmmo > 0)
+				if (CurrentAmmo > 0 && CanShoot == true)
 				{
 					const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
 					// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
@@ -254,8 +263,12 @@ void AProjectStriderWeaponBase::FireProjectile()
 					}
 					if (WeaponFireAnimation != nullptr)
 					{
-						// just play the animation once from the skeletal mesh
+						// just play the animation once from the skeletal mesh and a delay sound if needed
 						WeaponMeshComponent->PlayAnimation(WeaponFireAnimation, false);
+						if (DelaySound != nullptr)
+						{
+							UGameplayStatics::PlaySoundAtLocation(this, DelaySound, Character->GetActorLocation());
+						}
 					}
 				}
 				else if (CurrentAmmo <= 0)
