@@ -62,7 +62,7 @@ public:
 	/** Fire Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input, meta=(AllowPrivateAccess = "true"))
 	class UInputAction* FireAction;
-
+	 
 	/** Attaches the actor to a FirstPersonCharacter */
 	UFUNCTION(BlueprintCallable, Category="Weapon")
 	bool AttachWeapon(AProjectStriderCharacter* TargetCharacter);
@@ -71,9 +71,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Weapon")
 	void StartFire();
 	UFUNCTION(BlueprintCallable, Category="Weapon")
+	void StopFire();
+	
+	UFUNCTION(BlueprintCallable, Category="Weapon")
 	void SemiAutoFire();
 	UFUNCTION(BlueprintCallable, Category="Weapon")
 	void FullAutoFire();
+	UFUNCTION(BlueprintCallable, Category="Weapon")
+	void BoltOrPumpFire();
+	
+	UFUNCTION(BlueprintCallable, Category="Weapon")
+	void FireProjectile();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	class UNiagaraSystem* GunshotSystem;
@@ -107,6 +115,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	bool IsSemiAutomatic;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	bool IsBoltOrPumpAction;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	bool CanShoot;
 	
 	// delay between shots, will be set manually or to be the length of the shoot anim
@@ -116,8 +126,13 @@ public:
 	// timer for shot delay
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	FTimerHandle ShotDelayTimerHandle;
-	
 	void SetCanShoot();
+	
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	FTimerHandle FullAutoTimerHandle;
+	UPROPERTY(editAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	float FireRate;
 
 protected:
 	/** Ends gameplay for this component. */

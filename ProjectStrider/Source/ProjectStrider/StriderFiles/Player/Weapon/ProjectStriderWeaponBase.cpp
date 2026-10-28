@@ -96,7 +96,8 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 		if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 		{
 			// Fire
-			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::StartFire);
+			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AProjectStriderWeaponBase::StartFire);
+			EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &AProjectStriderWeaponBase::StopFire);
 			EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Triggered, this, &AProjectStriderWeaponBase::Reload);
 		}
 	}
@@ -109,7 +110,7 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
 	Character->OnReserveUpdate.Broadcast(CurrentAmmoReserves);
 	
-	if (WeaponFireAnimation != nullptr && ShotDelay <= 0)
+	if (WeaponFireAnimation != nullptr)
 	{
 		ShotDelay = WeaponFireAnimation->GetPlayLength();
 	}
@@ -129,9 +130,59 @@ void AProjectStriderWeaponBase::StartFire()
 	{
 		FullAutoFire();
 	}
+	if (IsBoltOrPumpAction == true)
+	{
+		BoltOrPumpFire();
+	}
+}
+
+void AProjectStriderWeaponBase::StopFire()
+{
+	
+	UE_LOG(LogTemp, Warning, TEXT("Stop"))
+	// clear full auto timer if needed
+	if (GetWorld()->GetTimerManager().IsTimerActive(FullAutoTimerHandle))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(FullAutoTimerHandle);
+	}
+	
 }
 
 void AProjectStriderWeaponBase::SemiAutoFire()
+{
+	UE_LOG(LogTemp, Warning, TEXT("Start"))
+	FireProjectile();
+}
+
+void AProjectStriderWeaponBase::FullAutoFire()
+{
+	UE_LOG(LogTemp, Warning, TEXT("FULL AUTO FIRE start"))
+	
+	// start full auto timer
+	// start timer to reset shot
+	GetWorld()->GetTimerManager().SetTimer(FullAutoTimerHandle,
+		this, 
+		&AProjectStriderWeaponBase::FireProjectile,
+		FireRate,
+		true);
+					
+	UE_LOG(LogTemp, Warning, TEXT("full auto Timer started"))
+}
+
+void AProjectStriderWeaponBase::BoltOrPumpFire()
+{
+	FireProjectile();
+	
+	GetWorld()->GetTimerManager().SetTimer(ShotDelayTimerHandle,
+		this, 
+		&AProjectStriderWeaponBase::SetCanShoot,
+		ShotDelay,
+		false);
+					
+	UE_LOG(LogTemp, Warning, TEXT("bolt/pump Timer started"))
+}
+
+void AProjectStriderWeaponBase::FireProjectile()
 {
 	if (Character == nullptr || Character->GetController() == nullptr)
 	{
@@ -147,7 +198,7 @@ void AProjectStriderWeaponBase::SemiAutoFire()
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			if (PlayerController != nullptr)
 			{
-				if (CurrentAmmo > 0 && CanShoot == true)
+				if (CurrentAmmo > 0)
 				{
 					const FRotator SpawnRotation  = PlayerController->PlayerCameraManager->GetCameraRotation();
 					// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
@@ -171,7 +222,12 @@ void AProjectStriderWeaponBase::SemiAutoFire()
 					// Spawn the projectile at the muzzle
 					//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
 					World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
-					CanShoot = false;
+					
+					// if bolt or pump, force a wait until re-racked
+					if (IsBoltOrPumpAction == true)
+					{
+						CanShoot = false;
+					}
 					
 					// deincrement ammo
 					CurrentAmmo--;
@@ -201,18 +257,6 @@ void AProjectStriderWeaponBase::SemiAutoFire()
 						// just play the animation once from the skeletal mesh
 						WeaponMeshComponent->PlayAnimation(WeaponFireAnimation, false);
 					}
-					
-					if (IsSemiAutomatic == true)
-					{
-						// start timer to reset shot
-						GetWorld()->GetTimerManager().SetTimer(ShotDelayTimerHandle,
-							this, 
-							&AProjectStriderWeaponBase::SetCanShoot,
-							ShotDelay,
-							false);
-					
-						UE_LOG(LogTemp, Warning, TEXT("Semi auto Timer started"))
-					}
 				}
 				else if (CurrentAmmo <= 0)
 				{
@@ -230,11 +274,6 @@ void AProjectStriderWeaponBase::SemiAutoFire()
 		}
 	}
 	
-}
-
-void AProjectStriderWeaponBase::FullAutoFire()
-{
-	UE_LOG(LogTemp, Warning, TEXT("FULL AUTO FIRE"))
 }
 
 void AProjectStriderWeaponBase::Reload()
