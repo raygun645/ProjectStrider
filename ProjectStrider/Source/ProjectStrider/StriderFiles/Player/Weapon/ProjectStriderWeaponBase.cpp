@@ -11,6 +11,7 @@
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "ProjectStrider/StriderFiles/Player/Items/RotationBounceComponent.h"
 
 
 // Sets default values
@@ -27,6 +28,8 @@ AProjectStriderWeaponBase::AProjectStriderWeaponBase()
 	
 	MuzzleComponent = CreateDefaultSubobject<USceneComponent>(TEXT("MuzzleComponent"));
 	MuzzleComponent->SetupAttachment(WeaponMeshComponent);
+	
+	RotationBounceComponent = CreateDefaultSubobject<URotationBounceComponent>(TEXT("RotationBounce"));
 	
 	// Default offset from the character location for projectiles to spawn
 	MuzzleOffset = FVector(100.0f, 0.0f, 10.0f);
@@ -116,6 +119,11 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	}
 	
 	CanShoot = true;
+	
+	if (RotationBounceComponent)
+	{
+		RotationBounceComponent->DestroyComponent();
+	}
 
 	return true;
 }

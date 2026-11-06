@@ -12,11 +12,11 @@ URotationBounceComponent::URotationBounceComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 
 	PitchValue = 0.0f;
-	YawValue = 0.0f;
+	YawValue = 1.0f;
 	RollValue = 0.0f;
 	
-	Amplitude = 100.0f;
-	Frequency = 2.f;
+	Amplitude = 50.0f;
+	Frequency = 3.f;
 	RunningTime = 0.f;
 }
 

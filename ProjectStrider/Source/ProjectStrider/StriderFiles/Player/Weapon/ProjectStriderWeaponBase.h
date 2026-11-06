@@ -28,11 +28,16 @@ public:
 	UPROPERTY(EditAnywhere)
 	class USkeletalMeshComponent* WeaponMeshComponent;
 	
+	USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMeshComponent;} // for wall buy
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	class UProjectStriderPickUpComponent* PickUpComponent;
 	
 	UPROPERTY(EditAnywhere)
 	class USceneComponent* MuzzleComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	class URotationBounceComponent* RotationBounceComponent;
 	
 public:
 	/** Projectile class to spawn */
