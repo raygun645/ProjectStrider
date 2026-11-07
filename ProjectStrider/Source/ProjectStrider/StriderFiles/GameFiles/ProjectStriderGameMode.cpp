@@ -5,6 +5,7 @@
 #include "EngineUtils.h"
 #include "NavigationSystem.h"
 #include "AI/NavigationSystemBase.h"
+#include "Components/CapsuleComponent.h"
 #include "ProjectStrider/StriderFiles/AI/Enemy.h"
 #include "ProjectStrider/StriderFiles/Player/ProjectStriderCharacter.h"
 #include "ProjectStrider/StriderFiles/Player/UI/PlayerHUD.h"
@@ -56,13 +57,20 @@ void AProjectStriderGameMode::SpawnEnemy()
 		{
 			if (EnemiesToSpawn > 0)
 			{
-				NavArea->K2_GetRandomLocationInNavigableRadius(GetWorld(), FVector::Zero(), RandomLocation, 3000.f);
-				FRotator Rotation(0.0f,0.0f,0.0f);
+				AEnemy* EnemyBase = Cast<AEnemy>(Enemy.GetDefaultObject());
+				if (EnemyBase)
+				{
+					NavArea->K2_GetRandomLocationInNavigableRadius(GetWorld(), FVector::Zero(), RandomLocation, 3000.f);
+					FRotator Rotation(0.0f,0.0f,0.0f);
+					// scale z by the enemies half height
+					RandomLocation.Z += EnemyBase->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		
-				GetWorld()->SpawnActor<AEnemy>(Enemy, RandomLocation, Rotation, SpawnParams);
+					GetWorld()->SpawnActor<AEnemy>(Enemy, RandomLocation, Rotation, SpawnParams);
 			
-				EnemiesAlive++;
-				EnemiesToSpawn--;
+					EnemiesAlive++;
+					EnemiesToSpawn--;
+				}
+				
 			}
 			else if (EnemiesAlive <= 0)
 			{
