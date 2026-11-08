@@ -205,6 +205,10 @@ void AProjectStriderCharacter::Interact()
 			PickUpComponent = nullptr;
 			
 		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Not enough points"));
+		}
 	}
 }
 

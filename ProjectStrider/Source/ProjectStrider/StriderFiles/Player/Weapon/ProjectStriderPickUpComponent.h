@@ -24,9 +24,6 @@ public:
 	UPROPERTY(EditAnywhere)
 	bool IsPerk;
 	
-	UPROPERTY(EditAnywhere)
-	bool IsWallBuy;
-	
 	/** Delegate to whom anyone can subscribe to receive this event */
 	UPROPERTY(BlueprintAssignable, Category = "Interaction")
 	FOnPickUp OnPickUp;
