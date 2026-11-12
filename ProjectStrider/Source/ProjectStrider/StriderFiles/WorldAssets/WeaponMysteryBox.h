@@ -38,13 +38,23 @@ public:
 	
 	
 	// variables for spin time and time delay before closing (with timer handles)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin time")
+	
+	// Time between swapping mesh for the box
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin settings")
+	float MysteryBoxSwapTime;
+	// Time until weapon swapping should stop (Will be set by getting sound time count)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin settings")
 	float MysteryBoxSpinTime;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin time")
+	// Time for the player to collect box weapon after a spin
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin settings")
 	float MysteryBoxDelayTime;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings | Spin time")
-	FTimerHandle MysteryBoxTimerHandle;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings | Spin time")
+	
+	// Timer handles for timers
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings|Spin settings")
+	FTimerHandle MysteryBoxSwapTimerHandle;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings|Spin settings")
+	FTimerHandle MysteryBoxSpinTimerHandle;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings|Spin settings")
 	FTimerHandle MysteryBoxDelayTimerHandle;
 	
 protected:
@@ -54,5 +64,15 @@ protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	
 	UFUNCTION()
-	void OnInteractWithBox(class AProjectStriderCharacter* Character);
+	void OpenMysteryBox(class AProjectStriderCharacter* Character);
+	UFUNCTION()
+	void SwapBoxWeapon();
+	UFUNCTION()
+	void StopMysteryBox();
+	UFUNCTION()
+	void OnInteractionWithBoxWeapon(class AProjectStriderCharacter* Character);
+	UFUNCTION()
+	void OnNonInteractionWithBoxWeapon();
+	UFUNCTION()
+	void CloseMysteryBox();
 };

@@ -3,6 +3,7 @@
 
 #include "WeaponMysteryBox.h"
 #include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderPickUpComponent.h"
+#include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderWeaponBase.h"
 
 
 // Sets default values
@@ -27,9 +28,10 @@ AWeaponMysteryBox::AWeaponMysteryBox()
 	BoxWeaponComponent = CreateDefaultSubobject<USkeletalMeshComponent>("BoxWeaponComponent");
 	BoxWeaponComponent->SetupAttachment(MysteryBoxMeshComponent);
 	
-	// chosen weapon interaction component
+	// chosen weapon interaction component (No collision to begin with)
 	ChosenWeaponInteractionComponent = CreateDefaultSubobject<UProjectStriderPickUpComponent>("ChosenWeaponInteractionComponent");
 	ChosenWeaponInteractionComponent->SetupAttachment(BoxWeaponComponent);
+	ChosenWeaponInteractionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
 }
 
@@ -38,11 +40,12 @@ void AWeaponMysteryBox::BeginPlay()
 {
 	Super::BeginPlay();
 #
-	// bind to the pickup delegate
-	if (MysteryBoxInteractionComponent)
+	// bind to the pickup delegate for both interaction comps, if one doesnt work, box shouldnt work ether
+	if (MysteryBoxInteractionComponent && ChosenWeaponInteractionComponent)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Successful bind"))
-		MysteryBoxInteractionComponent->OnPickUp.AddDynamic(this, &AWeaponMysteryBox::OnInteractWithBox);
+		MysteryBoxInteractionComponent->OnPickUp.AddDynamic(this, &AWeaponMysteryBox::OpenMysteryBox);
+		ChosenWeaponInteractionComponent->OnPickUp.AddDynamic(this, &AWeaponMysteryBox::OnInteractionWithBoxWeapon);
 	}
 }
 
@@ -51,8 +54,26 @@ void AWeaponMysteryBox::OnConstruction(const FTransform& Transform)
 	Super::OnConstruction(Transform);
 }
 
-void AWeaponMysteryBox::OnInteractWithBox(AProjectStriderCharacter* Character)
+void AWeaponMysteryBox::OpenMysteryBox(AProjectStriderCharacter* Character)
 {
+	MysteryBoxInteractionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// once a lid has been created add lid opening logic
+	
+	// looping timer for swapping weapon 
+	GetWorld()->GetTimerManager().SetTimer(MysteryBoxSwapTimerHandle,
+		this, 
+		&AWeaponMysteryBox::SwapBoxWeapon, 
+		MysteryBoxSwapTime, 
+		true);
+	
+	GetWorld()->GetTimerManager().SetTimer(MysteryBoxSpinTimerHandle,
+		this, 
+		&AWeaponMysteryBox::StopMysteryBox, 
+		MysteryBoxSpinTime, 
+		false);
+	
+	// add code logic for lerping weapon from A to B
+	
 	/*
 	 * The process of events should be as follows
 	 *  1) Interaction component disables, Lid opens  
@@ -68,5 +89,82 @@ void AWeaponMysteryBox::OnInteractWithBox(AProjectStriderCharacter* Character)
 	 */
 	
 	UE_LOG(LogTemp, Warning, TEXT("PLAYER INTERACTED WITH BOX"))
+}
+
+void AWeaponMysteryBox::SwapBoxWeapon()
+{
+	/*
+	 * Get a random number, set the chosen class then set the mesh of the weapon from the chosen class
+	 */
+	int32 RandomIndex = FMath::RandRange(0, MysteryBoxWeaponClasses.Num() - 1);
+	ChosenBoxWeaponClass = MysteryBoxWeaponClasses[RandomIndex];
+	
+	if (ChosenBoxWeaponClass)
+	{
+		AProjectStriderWeaponBase* BaseWeapon = Cast<AProjectStriderWeaponBase>(ChosenBoxWeaponClass.GetDefaultObject());
+		
+		if (BaseWeapon)
+		{
+			BoxWeaponComponent->SetSkeletalMesh(BaseWeapon->WeaponMeshComponent->GetSkeletalMeshAsset());
+			UE_LOG(LogTemp, Warning, TEXT("BOX WEAPON SWAPPED"))
+		}
+	}
+}
+
+void AWeaponMysteryBox::StopMysteryBox()
+{
+	/*
+	 * clear timer for spin, set the interaction for the weapon active then 
+	 * set delay timer for interaction or non interaction
+	 */
+	if (GetWorld()->GetTimerManager().IsTimerActive(MysteryBoxSwapTimerHandle))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(MysteryBoxSwapTimerHandle);
+	}
+	
+	ChosenWeaponInteractionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	
+	UE_LOG(LogTemp, Warning, TEXT("BOX STOPPED, COLLECT WEAPON"))
+	
+	GetWorld()->GetTimerManager().SetTimer(MysteryBoxDelayTimerHandle,
+		this, 
+		&AWeaponMysteryBox::OnNonInteractionWithBoxWeapon, 
+		MysteryBoxDelayTime, 
+		false);
+}
+
+void AWeaponMysteryBox::CloseMysteryBox()
+{
+	/*
+	 *	Set weapon class and skeletal mesh to null then reactivate the box interaction component
+	 *	
+	 *	Also clear any and all timers on the box
+	 */
+	
+	ChosenBoxWeaponClass = nullptr;
+	BoxWeaponComponent->SetSkeletalMesh(nullptr);
+	
+	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
+	
+	MysteryBoxInteractionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	
+	UE_LOG(LogTemp, Warning, TEXT("BOX CLOSED"))
+	
+}
+
+void AWeaponMysteryBox::OnInteractionWithBoxWeapon(class AProjectStriderCharacter* Character)
+{
+	// start with the BP version first to get it working but its the same thing in each weapons BP
+	UE_LOG(LogTemp, Warning, TEXT("COLLECTED WEAPON FROM BOX"))
+	ChosenWeaponInteractionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CloseMysteryBox();
+}
+
+void AWeaponMysteryBox::OnNonInteractionWithBoxWeapon()
+{
+	// disable weapon interaction and then call to close the box
+	UE_LOG(LogTemp, Warning, TEXT("TOO LATE BOX CLOSED"))
+	ChosenWeaponInteractionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CloseMysteryBox();
 }
 
