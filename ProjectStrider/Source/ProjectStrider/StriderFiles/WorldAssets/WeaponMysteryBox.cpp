@@ -2,6 +2,8 @@
 
 
 #include "WeaponMysteryBox.h"
+
+#include "Kismet/GameplayStatics.h"
 #include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderPickUpComponent.h"
 #include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderWeaponBase.h"
 
@@ -47,6 +49,11 @@ void AWeaponMysteryBox::BeginPlay()
 		MysteryBoxInteractionComponent->OnPickUp.AddDynamic(this, &AWeaponMysteryBox::OpenMysteryBox);
 		ChosenWeaponInteractionComponent->OnPickUp.AddDynamic(this, &AWeaponMysteryBox::OnInteractionWithBoxWeapon);
 	}
+	
+	if (MysteryBoxBuildup)
+	{
+		MysteryBoxSpinTime = MysteryBoxBuildup->GetDuration();
+	}
 }
 
 void AWeaponMysteryBox::OnConstruction(const FTransform& Transform)
@@ -58,6 +65,11 @@ void AWeaponMysteryBox::OpenMysteryBox(AProjectStriderCharacter* Character)
 {
 	MysteryBoxInteractionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	// once a lid has been created add lid opening logic
+	
+	if (MysteryBoxBuildup)
+	{
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), MysteryBoxBuildup, GetActorLocation());
+	}
 	
 	// looping timer for swapping weapon 
 	GetWorld()->GetTimerManager().SetTimer(MysteryBoxSwapTimerHandle,
@@ -123,6 +135,11 @@ void AWeaponMysteryBox::StopMysteryBox()
 	}
 	
 	ChosenWeaponInteractionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	
+	if (ChosenWeaponSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), ChosenWeaponSound, GetActorLocation());
+	}
 	
 	UE_LOG(LogTemp, Warning, TEXT("BOX STOPPED, COLLECT WEAPON"))
 	

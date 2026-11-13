@@ -161,14 +161,22 @@ void AProjectStriderCharacter::OnPlayerOverlapBegin(UPrimitiveComponent* Overlap
 	PickUpComponent = Cast<UProjectStriderPickUpComponent>(OtherComp);
 	if (PickUpComponent)
 	{
+		FString HUDText;
+		
 		if (PickUpComponent->PickupCost > 0)
 		{
-			FString HUDText = "Score cost: ";
+			HUDText = "Score cost: ";
 			HUDText.AppendInt(PickUpComponent->PickupCost);
 			
 			//PlayerHUD->ChangeText(FText::FromString(HUDText));
-			OnOverlapUIUpdate.Broadcast(HUDText);
+			
 		}
+		else // for box weapons or other non cost items
+		{
+			HUDText = "Pick up weapon";
+		}
+		
+		OnOverlapUIUpdate.Broadcast(HUDText);
 	}
 }
 

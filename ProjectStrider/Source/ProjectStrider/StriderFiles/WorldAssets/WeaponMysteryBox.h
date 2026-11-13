@@ -57,6 +57,11 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mystery box settings|Spin settings")
 	FTimerHandle MysteryBoxDelayTimerHandle;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin settings")
+	USoundBase* MysteryBoxBuildup;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mystery box settings|Spin settings")
+	USoundBase* ChosenWeaponSound;
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

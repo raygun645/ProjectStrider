@@ -54,7 +54,7 @@ void UProjectStriderPickUpComponent::OnSphereBeginOverlap(UPrimitiveComponent* O
 	AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
 	if(Character != nullptr)
 	{
-		if (PickupCost <= 0)
+		if (PickupCost <= 0 && IsPowerUp == true)
 		{
 			//DoInteract(Character);
 			ActivatePowerUp();
