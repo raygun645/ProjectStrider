@@ -31,6 +31,9 @@ public:
 	UFUNCTION()
 	void KillEnemies();
 	
+	UFUNCTION() // PU stands for PowerUp
+	void PU_NukeEnemies(int NukePointsToAdd);
+	
 	void ModifyScore(int Points);
 	int GetScore();
 	int GetWave();

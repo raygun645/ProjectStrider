@@ -15,7 +15,7 @@
 #include "ProjectStrider/StriderFiles/GameFiles/ProjectStriderGameMode.h"
 #include "UI/GameOverWidget.h"
 #include "UI/PlayerHUD.h"
-#include "Weapon/ProjectStriderPickUpComponent.h"
+#include "SharedComponents/ProjectStriderPickUpComponent.h"
 #include "Weapon/ProjectStriderWeaponBase.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);

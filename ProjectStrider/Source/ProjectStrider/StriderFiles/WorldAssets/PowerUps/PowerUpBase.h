@@ -1,0 +1,40 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "PowerUpBase.generated.h"
+
+UCLASS()
+class PROJECTSTRIDER_API APowerUpBase : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	// Sets default values for this actor's properties
+	APowerUpBase();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	class UProjectStriderPickUpComponent* PowerUpPickUpComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	class UStaticMeshComponent* PowerUpStaticMeshComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	class UNiagaraComponent* PowerUpParticleEffects;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	class URotationBounceComponent* RotationBounceComponent;
+	
+	// maybe a point light but that can come after 
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+	
+	UFUNCTION()
+	virtual void ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, 
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, 
+		const FHitResult & SweepResult);
+};

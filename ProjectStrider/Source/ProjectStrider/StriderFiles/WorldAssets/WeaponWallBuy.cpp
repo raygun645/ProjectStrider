@@ -3,7 +3,7 @@
 
 #include "WeaponWallBuy.h"
 
-#include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderPickUpComponent.h"
+#include "ProjectStrider/StriderFiles/Player/SharedComponents/ProjectStriderPickUpComponent.h"
 #include "ProjectStrider/StriderFiles/Player/Weapon/ProjectStriderWeaponBase.h"
 
 

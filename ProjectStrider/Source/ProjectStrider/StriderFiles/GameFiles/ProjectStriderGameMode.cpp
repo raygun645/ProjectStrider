@@ -116,6 +116,17 @@ void AProjectStriderGameMode::KillEnemies()
 	ModifyScore(400);
 }
 
+void AProjectStriderGameMode::PU_NukeEnemies(int NukePointsToAdd)
+{
+	// itterate enemies and THEN add points, means that a nuke is still worth grabbing with no enemies present
+	
+	for (TActorIterator<AEnemy> EnemiesItr(GetWorld()); EnemiesItr; ++EnemiesItr)
+	{
+		EnemiesItr->EnemyDeath();
+	}
+	ModifyScore(NukePointsToAdd);
+}
+
 void AProjectStriderGameMode::ModifyScore(int Points)
 {
 	Score += Points;

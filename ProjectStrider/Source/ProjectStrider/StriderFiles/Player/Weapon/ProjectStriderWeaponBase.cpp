@@ -6,12 +6,12 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "NiagaraFunctionLibrary.h"
-#include "ProjectStriderPickUpComponent.h"
+#include "ProjectStrider/StriderFiles/Player/SharedComponents/ProjectStriderPickUpComponent.h"
 #include "ProjectStriderProjectile.h"
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
-#include "ProjectStrider/StriderFiles/Player/Items/RotationBounceComponent.h"
+#include "ProjectStrider/StriderFiles/Player/SharedComponents/RotationBounceComponent.h"
 
 
 // Sets default values
