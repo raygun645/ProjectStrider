@@ -35,6 +35,7 @@ void APowerUpNuke::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AAc
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpNuke::ActivetePowerup"))
 		
 		GameModeREF->PU_NukeEnemies(NukePointsToAdd);
+		Destroy();
 	}
 }
 
