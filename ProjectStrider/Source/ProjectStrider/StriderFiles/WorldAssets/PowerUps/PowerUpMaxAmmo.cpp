@@ -28,7 +28,7 @@ void APowerUpMaxAmmo::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, 
 	
 	// Checking if it is a First Person Character overlapping
 	//AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
-	if(PlayerREF != nullptr)
+	if(PlayerREF != nullptr && PlayerREF == OtherActor)
 	{
 		// set current weapon ammo and reserves to be max (will need changing once player has more than one weapon)
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpMaxAmmo::ActivetePowerup"))

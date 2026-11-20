@@ -33,7 +33,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
 	UAudioComponent* PowerUpWaitLoopSoundComp;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
-	float PowerUpIdleTime;
+	float PowerUpIdleTime = 20.0f;
 	
 	FTimerHandle PowerUpIdleTimerHandle;
 	void DestroyPowerUp();
