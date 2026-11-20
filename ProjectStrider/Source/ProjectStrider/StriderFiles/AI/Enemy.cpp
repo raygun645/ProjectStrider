@@ -8,6 +8,7 @@
 #include "Components/SphereComponent.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "ProjectStrider/StriderFiles/GameFiles/ProjectStriderGameMode.h"
+#include "ProjectStrider/StriderFiles/WorldAssets/PowerUps/PowerUpBase.h"
 
 // Sets default values
 AEnemy::AEnemy()
@@ -164,6 +165,8 @@ void AEnemy::DropPowerUp()
 	
 	if (Probability <= 10)
 	{
-		GetWorld()->SpawnActor<AActor>(PowerUpClass, GetActorTransform());
+		// spawn a random powerup
+		int Random = FMath::RandRange(0, PowerUpClasses.Num() - 1);
+		GetWorld()->SpawnActor<APowerUpBase>(PowerUpClasses[Random], GetActorTransform());
 	}
 }

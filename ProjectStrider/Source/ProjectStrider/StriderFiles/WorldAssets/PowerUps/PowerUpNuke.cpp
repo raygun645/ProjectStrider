@@ -30,18 +30,12 @@ void APowerUpNuke::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AAc
 	Super::ActivetePowerUp(OverlappedComponent, OtherActor, OtherComp, OtherBodyIndex, bFromSweep, SweepResult);
 	
 	// Checking if it is a First Person Character overlapping
-	AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
-	if(Character != nullptr)
+	//AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
+	if(PlayerREF != nullptr && PlayerREF == OtherActor)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpNuke::ActivetePowerup"))
 		
 		GameModeREF->PU_NukeEnemies(NukePointsToAdd);
-		
-		// play power up sound if one is set
-		if (PowerUpSound != nullptr)
-		{
-			UGameplayStatics::PlaySoundAtLocation(this, PowerUpSound, GetActorLocation());
-		}
 		
 		Destroy();
 	}

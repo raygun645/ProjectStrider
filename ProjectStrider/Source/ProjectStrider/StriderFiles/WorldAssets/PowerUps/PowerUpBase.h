@@ -27,6 +27,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
 	class URotationBounceComponent* RotationBounceComponent;
 	
+	// stuff thats generally shared amoungst each powerup, still needs to be set in each child
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	USoundBase* PowerUpAppearSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	UAudioComponent* PowerUpWaitLoopSoundComp;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	float PowerUpIdleTime;
+	
+	FTimerHandle PowerUpIdleTimerHandle;
+	void DestroyPowerUp();
+	
 	// overriden by children for name and icon
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
 	FString PowerUpName;
@@ -45,4 +56,6 @@ protected:
 	virtual void ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, 
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, 
 		const FHitResult & SweepResult);
+	
+	class AProjectStriderCharacter* PlayerREF;
 };

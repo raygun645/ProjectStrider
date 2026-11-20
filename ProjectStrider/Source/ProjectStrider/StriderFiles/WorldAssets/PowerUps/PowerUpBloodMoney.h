@@ -21,7 +21,7 @@ protected:
 	
 	class AProjectStriderGameMode* GameModeREF;
 	
-	UPROPERTY(EditAnywhere, Category="Nuke settings")
+	UPROPERTY(EditAnywhere, Category="Power up settings|BloodMoney settings")
 	int BloodMoneyToAdd;
 	
 	virtual void ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult) override;

@@ -78,5 +78,5 @@ public:
 	void DropPowerUp();
 	
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<AActor> PowerUpClass;
+	TArray<TSubclassOf<class APowerUpBase>> PowerUpClasses;
 };

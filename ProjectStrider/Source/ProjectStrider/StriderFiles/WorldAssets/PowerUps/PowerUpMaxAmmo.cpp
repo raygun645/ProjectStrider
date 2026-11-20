@@ -27,16 +27,18 @@ void APowerUpMaxAmmo::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, 
 	Super::ActivetePowerUp(OverlappedComponent, OtherActor, OtherComp, OtherBodyIndex, bFromSweep, SweepResult);
 	
 	// Checking if it is a First Person Character overlapping
-	AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
-	if(Character != nullptr)
+	//AProjectStriderCharacter* Character = Cast<AProjectStriderCharacter>(OtherActor);
+	if(PlayerREF != nullptr)
 	{
 		// set current weapon ammo and reserves to be max (will need changing once player has more than one weapon)
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpMaxAmmo::ActivetePowerup"))
 		
-		if (Character->CurrentWeapon != nullptr)
+		if (PlayerREF->CurrentWeapon != nullptr)
 		{
-			Character->CurrentWeapon->CurrentAmmo = Character->CurrentWeapon->MaxAmmo;
-			Character->CurrentWeapon->CurrentAmmoReserves = Character->CurrentWeapon->MaxAmmoReserves;
+			PlayerREF->CurrentWeapon->CurrentAmmo = PlayerREF->CurrentWeapon->MaxAmmo;
+			PlayerREF->CurrentWeapon->CurrentAmmoReserves = PlayerREF->CurrentWeapon->MaxAmmoReserves;
+			PlayerREF->OnAmmoUpdate.Broadcast(PlayerREF->CurrentWeapon->CurrentAmmo);
+			PlayerREF->OnReserveUpdate.Broadcast(PlayerREF->CurrentWeapon->CurrentAmmoReserves);
 		}
 		
 		Destroy();
