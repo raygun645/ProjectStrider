@@ -32,8 +32,12 @@ void APowerUpMaxAmmo::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, 
 	{
 		// set current weapon ammo and reserves to be max (will need changing once player has more than one weapon)
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpMaxAmmo::ActivetePowerup"))
-		Character->CurrentWeapon->CurrentAmmo = Character->CurrentWeapon->MaxAmmo;
-		Character->CurrentWeapon->CurrentAmmoReserves = Character->CurrentWeapon->MaxAmmoReserves;
+		
+		if (Character->CurrentWeapon != nullptr)
+		{
+			Character->CurrentWeapon->CurrentAmmo = Character->CurrentWeapon->MaxAmmo;
+			Character->CurrentWeapon->CurrentAmmoReserves = Character->CurrentWeapon->MaxAmmoReserves;
+		}
 		
 		Destroy();
 	}

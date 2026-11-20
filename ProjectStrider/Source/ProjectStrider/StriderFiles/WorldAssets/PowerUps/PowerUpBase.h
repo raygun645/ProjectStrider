@@ -27,6 +27,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
 	class URotationBounceComponent* RotationBounceComponent;
 	
+	// overriden by children for name and icon
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	FString PowerUpName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	UTexture2D* PowerUpIcon;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	USoundBase* PowerUpSound;
+	
 	// maybe a point light but that can come after 
 
 protected:

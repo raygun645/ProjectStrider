@@ -3,6 +3,7 @@
 
 #include "PowerUpNuke.h"
 
+#include "Kismet/GameplayStatics.h"
 #include "ProjectStrider/StriderFiles/GameFiles/ProjectStriderGameMode.h"
 #include "ProjectStrider/StriderFiles/Player/ProjectStriderCharacter.h"
 
@@ -35,6 +36,13 @@ void APowerUpNuke::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AAc
 		UE_LOG(LogTemp, Warning, TEXT("APowerUpNuke::ActivetePowerup"))
 		
 		GameModeREF->PU_NukeEnemies(NukePointsToAdd);
+		
+		// play power up sound if one is set
+		if (PowerUpSound != nullptr)
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, PowerUpSound, GetActorLocation());
+		}
+		
 		Destroy();
 	}
 }

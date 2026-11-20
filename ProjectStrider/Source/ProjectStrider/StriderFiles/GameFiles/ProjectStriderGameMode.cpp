@@ -127,6 +127,11 @@ void AProjectStriderGameMode::PU_NukeEnemies(int NukePointsToAdd)
 	ModifyScore(NukePointsToAdd);
 }
 
+void AProjectStriderGameMode::PU_BloodMoney(int BloodMoneyToAdd)
+{
+	ModifyScore(BloodMoneyToAdd);
+}
+
 void AProjectStriderGameMode::ModifyScore(int Points)
 {
 	Score += Points;
