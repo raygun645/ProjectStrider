@@ -15,19 +15,34 @@ public:
 	// Sets default values for this actor's properties
 	APerkBase();
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
 	class UProjectStriderPickUpComponent* PerkPickUpComponent;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
-	class UStaticMeshComponent* PerkStaticMeshComponent;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	class UStaticMeshComponent* PerkMachineStaticMeshComponent;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
-	class UNiagaraSystem* PerkParticleEffects;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	class UStaticMeshComponent* PerkMachineSignStaticMeshComponent;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power up settings")
-	class URotationBounceComponent* RotationBounceComponent;
-
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	class UNiagaraComponent* PerkParticleEffects;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	UAudioComponent* PerkJingleSoundComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	FString PerkName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	UTexture2D* PerkIcon;
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	UFUNCTION()
+	virtual void ActivatePerk(class AProjectStriderCharacter* Character);
+	
+	// this one stops the player from collecting the same perk twice 
+	UFUNCTION()
+	void OnPerkCollection();
 };
