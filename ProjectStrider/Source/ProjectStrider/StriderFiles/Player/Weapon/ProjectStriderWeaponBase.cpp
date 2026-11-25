@@ -238,6 +238,7 @@ void AProjectStriderWeaponBase::FireProjectile()
 				
 					// Spawn the projectile at the muzzle
 					//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
+					
 					World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
 					
 					// if bolt or pump, force a wait until re-racked
