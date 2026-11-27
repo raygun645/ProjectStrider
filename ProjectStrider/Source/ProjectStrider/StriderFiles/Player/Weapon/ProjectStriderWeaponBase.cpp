@@ -126,9 +126,13 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	}
 	
 	// reset and then multiply, stops stacking multiplications
-	WeaponReloadAnimation->RateScale = 1;
-	WeaponReloadAnimation->RateScale *= Character->CharacterReloadMultiplier;
-
+	
+	if (WeaponReloadAnimation)
+	{
+		WeaponReloadAnimation->RateScale = 1;
+		WeaponReloadAnimation->RateScale *= Character->CharacterReloadMultiplier;
+	}
+	
 	return true;
 }
 
