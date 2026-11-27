@@ -27,5 +27,7 @@ void APerkMoveSpeedUp::ActivatePerk(class AProjectStriderCharacter* Character)
 	
 	// multiply current move speed by multiplier
 	Character->GetCharacterMovement()->MaxWalkSpeed *= PerkMoveSpeedMultiplier;
+	
+	UE_LOG(LogTemp, Warning, TEXT("APerkSpeedUp::ActivatePerk()"));
 }
 

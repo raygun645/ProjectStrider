@@ -22,5 +22,5 @@ protected:
 	virtual void ActivatePerk(class AProjectStriderCharacter* Character) override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk Settings|Reload Perk")
-	float ReloadSpeedMultiplier;
+	float ReloadSpeedMultiplier = 1.0f;
 };

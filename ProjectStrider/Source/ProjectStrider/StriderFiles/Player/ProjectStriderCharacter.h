@@ -80,7 +80,6 @@ public:
 	/** Returns FirstPersonCameraComponent subobject **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 	
-public:
 	float Health = 100;
 	float MaxHealth = 100;
 
@@ -132,5 +131,10 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void UpdateWeaponData();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character Settings|Perk Variables")
+	float CharacterDamageMultiplier = 1.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character Settings|Perk Variables")
+	float CharacterReloadMultiplier = 1.0f;
 };
 

@@ -22,5 +22,5 @@ protected:
 	virtual void ActivatePerk(class AProjectStriderCharacter* Character) override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk Settings|Damage Perk")
-	float PerkDamageMultiplier;
+	float PerkDamageMultiplier = 1.0f;
 };

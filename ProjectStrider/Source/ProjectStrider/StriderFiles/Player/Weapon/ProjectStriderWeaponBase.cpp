@@ -124,6 +124,10 @@ bool AProjectStriderWeaponBase::AttachWeapon(AProjectStriderCharacter* TargetCha
 	{
 		RotationBounceComponent->DestroyComponent();
 	}
+	
+	// reset and then multiply, stops stacking multiplications
+	WeaponReloadAnimation->RateScale = 1;
+	WeaponReloadAnimation->RateScale *= Character->CharacterReloadMultiplier;
 
 	return true;
 }
@@ -237,9 +241,10 @@ void AProjectStriderWeaponBase::FireProjectile()
 					FTransform FireTransform = CalculateProjectileTransform(GetWeaponTargetLocation());
 				
 					// Spawn the projectile at the muzzle
-					//World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, ActorSpawnParams);
-					
-					World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
+					AProjectStriderProjectile* Bullet = World->SpawnActor<AProjectStriderProjectile>(ProjectileClass, FireTransform, ActorSpawnParams);
+					UE_LOG(LogTemp, Warning, TEXT("Bullet spawn: Damage = %f"), Bullet->Damage);
+					Bullet->Damage = WeaponDamage *= Character->CharacterDamageMultiplier;
+					UE_LOG(LogTemp, Warning, TEXT("Bullet spawn: Damage = %f"), Bullet->Damage);
 					
 					// if bolt or pump, force a wait until re-racked
 					if (IsBoltOrPumpAction == true)
@@ -319,6 +324,17 @@ void AProjectStriderWeaponBase::Reload()
 		Character->OnAmmoUpdate.Broadcast(CurrentAmmo);
 		Character->OnReserveUpdate.Broadcast(CurrentAmmoReserves);
 	
+		if (WeaponReloadAnimation)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Reload in rate is: %f"), WeaponReloadAnimation->RateScale)
+			//WeaponMeshComponent->PlayAnimation(WeaponReloadAnimation, false);
+			
+			
+			
+			UE_LOG(LogTemp, Warning, TEXT("Reload in rate is: %f"), WeaponReloadAnimation->RateScale)
+			WeaponMeshComponent->PlayAnimation(WeaponReloadAnimation, false);
+		}
+		
 		if (ReloadSound != nullptr) // play reload sound
 		{
 			UGameplayStatics::PlaySoundAtLocation(this, ReloadSound, Character->GetActorLocation());

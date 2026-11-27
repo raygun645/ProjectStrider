@@ -22,5 +22,5 @@ protected:
 	virtual void ActivatePerk(class AProjectStriderCharacter* Character) override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk Settings|MoveSpeed Perk")
-	float PerkMoveSpeedMultiplier;
+	float PerkMoveSpeedMultiplier = 1.5f;
 };

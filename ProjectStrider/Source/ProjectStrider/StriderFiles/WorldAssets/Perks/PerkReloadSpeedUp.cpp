@@ -3,6 +3,8 @@
 
 #include "PerkReloadSpeedUp.h"
 
+#include "ProjectStrider/StriderFiles/Player/ProjectStriderCharacter.h"
+
 
 // Sets default values
 APerkReloadSpeedUp::APerkReloadSpeedUp()
@@ -21,13 +23,12 @@ void APerkReloadSpeedUp::BeginPlay()
 void APerkReloadSpeedUp::ActivatePerk(class AProjectStriderCharacter* Character)
 {
 	Super::ActivatePerk(Character);
+	
+	// Add it, reload rate calculation goes from damage * 1 to damage * 2
+	Character->CharacterReloadMultiplier += ReloadSpeedMultiplier;
 
-	/*
-	 *	Purely pseudocode for now 
-	 *	Once reload animations are added, add a variable for reload speed which is used for the in rate for the 
-	 *	reload animation, *= that variable by the multiplier to reliably increase the speed of the reload
-	 *	
-	 */
+	UE_LOG(LogTemp, Warning, TEXT("APerkReloadUp::ActivatePerk()"));
+	// only works with the test anim for now until more animations are added
 }
 
 

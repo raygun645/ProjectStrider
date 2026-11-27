@@ -109,6 +109,9 @@ public:
 	UFUNCTION()
 	void Reload();
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	UAnimMontage* WeaponReloadAnimation;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
 	USoundBase* ReloadSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting effects")
@@ -141,6 +144,9 @@ public:
 	FTimerHandle FullAutoTimerHandle;
 	UPROPERTY(editAnywhere, BlueprintReadWrite, Category = "Common Settings")
 	float FireRate;
+	
+	UPROPERTY(editAnywhere, BlueprintReadWrite, Category = "Common Settings")
+	float WeaponDamage;
 
 protected:
 	/** Ends gameplay for this component. */
