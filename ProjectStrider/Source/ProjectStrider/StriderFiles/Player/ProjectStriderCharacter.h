@@ -22,6 +22,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnHealthUpdate, float, CurrHealt
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCurrentAmmoUpdate, int, NewAmmoCount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoReservesUpdate, int, NewReserveCount);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPowerUpCollected, FString, PowerUpName, UTexture2D*, PowerUpIcon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPerkCollected, FString, PerkName, UTexture2D*, PerkIcon);
+
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter
 {
@@ -136,5 +139,11 @@ public:
 	float CharacterDamageMultiplier = 1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character Settings|Perk Variables")
 	float CharacterReloadMultiplier = 1.0f;
+	
+	// delegates for power-ups and perks
+	UPROPERTY(BlueprintAssignable)
+	FOnPerkCollected OnPerkCollected;
+	UPROPERTY(BlueprintAssignable)
+	FOnPowerUpCollected OnPowerUpCollected;
 };
 

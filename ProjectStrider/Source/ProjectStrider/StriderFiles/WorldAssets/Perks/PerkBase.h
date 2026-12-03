@@ -30,6 +30,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
 	UAudioComponent* PerkJingleSoundComponent;
 	
+	// settings to be overwritten
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
 	FString PerkName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")

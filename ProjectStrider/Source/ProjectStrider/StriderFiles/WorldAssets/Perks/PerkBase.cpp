@@ -50,6 +50,9 @@ void APerkBase::BeginPlay()
 void APerkBase::ActivatePerk(class AProjectStriderCharacter* Character)
 {
 	UE_LOG(LogTemp, Warning,TEXT("APerkBase::ActivetePerk"));
+	
+	// seeing if calling it in the parent will call it from each child rather than needing this in each child
+	Character->OnPerkCollected.Broadcast(PerkName, PerkIcon);
 }
 
 void APerkBase::OnPerkCollection()

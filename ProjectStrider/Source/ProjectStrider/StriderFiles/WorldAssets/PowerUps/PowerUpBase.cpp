@@ -78,6 +78,7 @@ void APowerUpBase::ActivetePowerUp(UPrimitiveComponent* OverlappedComponent, AAc
 		if (PowerUpSound != nullptr)
 		{
 			UGameplayStatics::PlaySoundAtLocation(this, PowerUpSound, GetActorLocation());
+			PlayerREF->OnPowerUpCollected.Broadcast(PowerUpName, PowerUpIcon);
 		}
 	}
 }
