@@ -23,7 +23,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCurrentAmmoUpdate, int, NewAmmoCo
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoReservesUpdate, int, NewReserveCount);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPowerUpCollected, FString, PowerUpName, UTexture2D*, PowerUpIcon);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPerkCollected, FString, PerkName, UTexture2D*, PerkIcon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPerkCollected, FString, PerkName, UTexture2D*, PerkIcon, FColor, PerkColor);
 
 UCLASS(config=Game)
 class AProjectStriderCharacter : public ACharacter

@@ -35,6 +35,8 @@ public:
 	FString PerkName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
 	UTexture2D* PerkIcon;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perk settings")
+	FColor PerkColor;
 	
 protected:
 	// Called when the game starts or when spawned
