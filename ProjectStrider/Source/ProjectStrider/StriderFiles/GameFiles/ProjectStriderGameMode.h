@@ -53,7 +53,11 @@ private:
 	FVector RandomLocation;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Spawning")
-	TSubclassOf<class AEnemy> Enemy;
+	TSubclassOf<class AEnemy> WalkingEnemy;
+	UPROPERTY(EditDefaultsOnly, Category = "Spawning")
+	TSubclassOf<class AEnemy> RunningEnemy;
+	UPROPERTY(EditDefaultsOnly, Category = "Spawning")
+	TArray<TSubclassOf<class AEnemy>> EnemySpawnArray;
 	
 	FTimerHandle SpawnerTimerHandle;
 	

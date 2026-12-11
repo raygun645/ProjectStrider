@@ -32,7 +32,7 @@ void AProjectStriderGameMode::BeginPlay()
 	SpawnRate = 1;
 	AmountOfEnemies = 5;
 	EnemyMaxAlive = 30;
-	WaveNumber = 0;
+	WaveNumber = 4;
 	
 	Score = 400;
 	
@@ -57,20 +57,26 @@ void AProjectStriderGameMode::SpawnEnemy()
 		{
 			if (EnemiesToSpawn > 0)
 			{
-				AEnemy* EnemyBase = Cast<AEnemy>(Enemy.GetDefaultObject());
-				if (EnemyBase)
+				int RandomIndex = FMath::RandRange(0, EnemySpawnArray.Num() - 1);
+				TSubclassOf<AEnemy> ChosenEnemy = EnemySpawnArray[RandomIndex];
+				if (ChosenEnemy)
 				{
-					NavArea->K2_GetRandomLocationInNavigableRadius(GetWorld(), FVector::Zero(), RandomLocation, 3000.f);
-					FRotator Rotation(0.0f,0.0f,0.0f);
-					// scale z by the enemies half height
-					RandomLocation.Z += EnemyBase->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+					AEnemy* EnemyBase = Cast<AEnemy>(ChosenEnemy.GetDefaultObject());
+					if (EnemyBase)
+					{
+						NavArea->K2_GetRandomLocationInNavigableRadius(GetWorld(), FVector::Zero(), RandomLocation, 3000.f);
+						FRotator Rotation(0.0f,0.0f,0.0f);
+						// scale z by the enemies half height
+						RandomLocation.Z += EnemyBase->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		
-					GetWorld()->SpawnActor<AEnemy>(Enemy, RandomLocation, Rotation, SpawnParams);
-			
-					EnemiesAlive++;
-					EnemiesToSpawn--;
+						GetWorld()->SpawnActor<AEnemy>(ChosenEnemy, RandomLocation, Rotation, SpawnParams);
+						
+						UE_LOG(LogTemp, Warning, TEXT("Enemy spawned was: %s"), *ChosenEnemy->GetName())
+						
+						EnemiesAlive++;
+						EnemiesToSpawn--;
+					}
 				}
-				
 			}
 			else if (EnemiesAlive <= 0)
 			{
@@ -97,6 +103,12 @@ void AProjectStriderGameMode::StartWave()
 {
 	EnemiesToSpawn = AmountOfEnemies;
 	WaveNumber++;
+	
+	// add runners from wave 5 onwards
+	if (WaveNumber == 5)
+	{
+		 EnemySpawnArray.Add(RunningEnemy);
+	}
 	
 	OnRoundUpdate.Broadcast(WaveNumber);
 	
