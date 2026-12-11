@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "ProjectStrider/StriderFiles/Player/ProjectStriderCharacter.h"
 #include "AIController.h"
+#include "BehaviorTree/BlackboardComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -32,8 +33,11 @@ void AEnemy::BeginPlay()
 	AttackCollisionDetection->OnComponentBeginOverlap.AddDynamic(this,&AEnemy::OnPlayerAttackOverlapBegin);
 	AttackCollisionDetection->OnComponentEndOverlap.AddDynamic(this, &AEnemy::OnPlayerAttackOverlapEnd);
 	
+	PlayerRef = Cast<AProjectStriderCharacter>(GetWorld()->GetFirstPlayerController()->GetCharacter());
+	
 	AICon = Cast<AAIController>(GetController());
 	AICon->GetPathFollowingComponent()->OnRequestFinished.AddUObject(this, &AEnemy::OnAIMoveCompleted);
+	AICon->GetBlackboardComponent()->SetValueAsObject("PlayerREF", PlayerRef);
 	
 	AnimInstance = GetMesh()->GetAnimInstance();
 	
@@ -41,7 +45,7 @@ void AEnemy::BeginPlay()
 	
 	GameMode = Cast<AProjectStriderGameMode>(GetWorld()->GetAuthGameMode());
 	
-	SeekPlayer();
+	//SeekPlayer();
 	
 }
 

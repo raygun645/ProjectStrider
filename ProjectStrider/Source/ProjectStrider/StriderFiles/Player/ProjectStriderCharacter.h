@@ -86,6 +86,7 @@ public:
 	float Health = 100;
 	float MaxHealth = 100;
 
+	UFUNCTION(BlueprintCallable)
 	void ModifyHealth(float ModifiedHealth);
 	
 	UPROPERTY(BlueprintAssignable)
